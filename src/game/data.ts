@@ -11,20 +11,20 @@ import type {
 } from './types';
 
 export const SCENE_ASSETS: Record<LocationId, string> = {
-  rave_hall: '/assets/aistudio/hal_a10caa93.jpeg',
-  harbor: '/assets/aistudio/haven_2cfa4c14.jpeg',
-  mainstage: '/assets/aistudio/dansvloer_9676025e.jpeg',
-  toilet: '/assets/aistudio/toiletten_8a9b479d.jpeg',
-  outside: '/assets/aistudio/einde_1b641919.jpeg',
+  rave_hall: './assets/aistudio/hal_a10caa93.jpeg',
+  harbor: './assets/aistudio/haven_2cfa4c14.jpeg',
+  mainstage: './assets/aistudio/dansvloer_9676025e.jpeg',
+  toilet: './assets/aistudio/toiletten_8a9b479d.jpeg',
+  outside: './assets/aistudio/einde_1b641919.jpeg',
 };
 
-export const SPLASH_ASSET = '/src/assets/images/splash_no_logo_1797791271910.jpg';
+export const SPLASH_ASSET = './src/assets/images/splash_no_logo_1797791271910.jpg';
 
 export const PORTRAIT_SOURCE_ASSET =
-  '/assets/aistudio/hal_a10caa93.jpeg';
+  './assets/aistudio/hal_a10caa93.jpeg';
 
 export const RICO_PORTRAIT_SOURCE_ASSET =
-  '/assets/aistudio/hal_a10caa93.jpeg';
+  './assets/aistudio/hal_a10caa93.jpeg';
 
 export const NPC_PROFILES: Record<NpcProfile['id'], NpcProfile> = {
   red_gabber: {

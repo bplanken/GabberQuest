@@ -206,10 +206,10 @@ test('Music playlist contains 8 hardcore MP3 tracks and cycles cleanly', () => {
   for (const track of MUSIC_TRACKS) {
     assert.ok(track.artist.length > 0);
     assert.ok(track.title.length > 0);
-    assert.ok(track.src.startsWith('/assets/aistudio/'));
+    assert.ok(track.src.startsWith('./assets/aistudio/'));
     assert.ok(track.src.endsWith('.mp3'));
   }
-  assert.equal(SPLASH_MUSIC_SRC, '/assets/aistudio/splash_32a543c9.mp3');
+  assert.equal(SPLASH_MUSIC_SRC, './assets/aistudio/splash_32a543c9.mp3');
   assert.equal(
     MUSIC_TRACKS.some((t) => t.src === SPLASH_MUSIC_SRC),
     false
