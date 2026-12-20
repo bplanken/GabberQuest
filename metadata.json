@@ -1,0 +1,6 @@
+{
+  "name": "GABBER QUEST",
+  "description": "Een interactieve jaren '90 SVGA point-and-click adventure in de Rotterdamse gabberscene. Vind het muntje, handel met de dealer, hak op Thunderdome en overleef de nacht.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
