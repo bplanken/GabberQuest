@@ -14,6 +14,8 @@ interface TitleScreenProps {
   onClearSave: () => void;
   isMuted: boolean;
   onToggleMute: () => void;
+  splashNeedsTap?: boolean;
+  onUnlockSplash?: () => void;
 }
 
 type TitleMenuAction = 'start' | 'load' | 'options' | 'quit';
@@ -32,6 +34,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onClearSave,
   isMuted,
   onToggleMute,
+  splashNeedsTap = false,
+  onUnlockSplash,
 }) => {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [activeSubModal, setActiveSubModal] = useState<'options' | 'quit' | null>(
@@ -98,43 +102,87 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   return (
     <div
       data-testid="title-screen"
-      className="relative w-full h-full flex items-center justify-center overflow-hidden bg-[#06070a]"
+      className="relative w-full h-full flex flex-col md:flex-row items-center justify-center gap-3 md:gap-0 p-3 md:p-0 overflow-hidden bg-[#06070a]"
     >
-      {/* Locked 4:3 Stage matching the exact 2304x1728 splash artwork */}
-      <div className="relative w-full aspect-[4/3] max-h-full overflow-hidden select-none">
-        <img
-          src={SPLASH_ASSET}
-          alt="Gabber Quest — Rotterdam 1997"
-          referrerPolicy="no-referrer"
-          draggable={false}
-          className="absolute inset-0 w-full h-full object-fill pointer-events-none"
-        />
-
-        {/* Crisp bottom-right publisher text ("ID&T GABBER GAMES") with no icon */}
-        <div
-          aria-label="ID&T Gabber Games"
-          className="absolute z-10 flex flex-col items-center justify-center text-center pointer-events-none"
-          style={{
-            right: '0.8%',
-            bottom: '0.8%',
-            width: '8.4%',
-            height: '4.6%',
-            background:
-              'radial-gradient(ellipse at 50% 55%, rgba(16,13,12,0.97) 58%, rgba(16,13,12,0) 100%)',
+      {/* Tap-to-enable intro music prompt when mobile browsers (iOS Safari) block autoplay */}
+      {splashNeedsTap && !isMuted && onUnlockSplash && (
+        <button
+          type="button"
+          data-testid="splash-sound-unlock"
+          onClick={(e) => {
+            e.stopPropagation();
+            onUnlockSplash();
           }}
+          className="svga-btn absolute top-3 right-3 z-30 flex items-center gap-1.5 px-3 py-1.5 text-[12px] sm:text-[13px] font-extrabold uppercase tracking-wider text-[#fde047] cursor-pointer"
         >
-          <span
-            className="font-extrabold uppercase tracking-[0.12em] text-white leading-none text-[clamp(8px,1.25vw,16px)]"
-            style={{ textShadow: '0 1px 3px #000' }}
+          <svg
+            viewBox="0 0 24 24"
+            className="w-4 h-4 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.3"
+            aria-hidden="true"
           >
-            ID&amp;T
-          </span>
-          <span
-            className="font-bold uppercase tracking-[0.06em] text-[#e5e7eb] leading-none mt-[1px] text-[clamp(5px,0.62vw,8px)] whitespace-nowrap"
-            style={{ textShadow: '0 1px 2px #000' }}
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <span>TIK VOOR INTRO-MUZIEK</span>
+        </button>
+      )}
+
+      {/* Responsive Container: Stacked artwork + big touch menu on mobile; locked 4:3 embedded menu on desktop */}
+      <div className="relative w-full max-w-[460px] md:max-w-none md:w-full md:aspect-[4/3] md:max-h-full flex flex-col items-center gap-3 md:block overflow-hidden select-none">
+        {/* 4:3 Splash Artwork */}
+        <div className="relative w-full aspect-[4/3] md:absolute md:inset-0 md:aspect-auto overflow-hidden border border-[#2a2e38] md:border-0">
+          <img
+            src={SPLASH_ASSET}
+            alt="Gabber Quest — Rotterdam 1997"
+            referrerPolicy="no-referrer"
+            draggable={false}
+            className="absolute inset-0 w-full h-full object-fill pointer-events-none"
+          />
+
+          {/* Mobile-only dark smoke mask covering the tiny baked-in menu box so users tap the big touch menu below */}
+          <div
+            aria-hidden="true"
+            className="md:hidden absolute z-10 pointer-events-none rounded-[6px]"
+            style={{
+              left: '39.4%',
+              top: '76.4%',
+              width: '21.2%',
+              height: '20.8%',
+              background:
+                'radial-gradient(ellipse at 50% 50%, rgba(16,18,24,0.98) 62%, rgba(16,18,24,0.82) 82%, rgba(16,18,24,0) 100%)',
+            }}
+          />
+
+          {/* Crisp bottom-right publisher text ("ID&T GABBER GAMES") with no icon */}
+          <div
+            aria-label="ID&T Gabber Games"
+            className="absolute z-10 flex flex-col items-center justify-center text-center pointer-events-none"
+            style={{
+              right: '0.8%',
+              bottom: '0.8%',
+              width: '8.4%',
+              height: '4.6%',
+              background:
+                'radial-gradient(ellipse at 50% 55%, rgba(16,13,12,0.97) 58%, rgba(16,13,12,0) 100%)',
+            }}
           >
-            GABBER GAMES
-          </span>
+            <span
+              className="font-extrabold uppercase tracking-[0.12em] text-white leading-none text-[clamp(7px,1.25vw,16px)]"
+              style={{ textShadow: '0 1px 3px #000' }}
+            >
+              ID&amp;T
+            </span>
+            <span
+              className="font-bold uppercase tracking-[0.06em] text-[#e5e7eb] leading-none mt-[1px] text-[clamp(4px,0.62vw,8px)] whitespace-nowrap"
+              style={{ textShadow: '0 1px 2px #000' }}
+            >
+              GABBER GAMES
+            </span>
+          </div>
         </div>
 
         {/* Inline notice when clicking LAAD SPEL without an existing save */}
@@ -142,22 +190,17 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <div
             role="status"
             aria-live="polite"
-            className="absolute left-1/2 -translate-x-1/2 z-30 px-3 py-1 bg-[#141821]/95 border border-[#f59e0b] text-[#fde047] text-[12px] sm:text-[14px] font-bold tracking-wide whitespace-nowrap shadow-[0_4px_14px_rgba(0,0,0,0.9)]"
-            style={{ top: '72.2%' }}
+            className="md:absolute md:left-1/2 md:-translate-x-1/2 md:top-[72.2%] z-30 px-3 py-1 bg-[#141821]/95 border border-[#f59e0b] text-[#fde047] text-[12px] sm:text-[14px] font-bold tracking-wide text-center shadow-[0_4px_14px_rgba(0,0,0,0.9)]"
           >
             {statusNotice}
           </div>
         )}
 
-        {/* Interactive SVGA Beveled Menu Box cleanly aligned over the splash menu frame */}
+        {/* Interactive SVGA Beveled Menu Box: Large touch stack on mobile, embedded inside splash frame on desktop */}
         <nav
           aria-label="Hoofdmenu"
-          className="absolute z-20 flex flex-col justify-between p-[0.9%] rounded-[5px]"
+          className="relative md:absolute z-20 w-full max-w-[320px] md:max-w-none md:left-[40.15%] md:top-[77.25%] md:w-[19.7%] md:h-[18.95%] flex flex-col justify-between gap-2 md:gap-0 p-2.5 md:p-[0.9%] rounded-[5px]"
           style={{
-            left: '40.15%',
-            top: '77.25%',
-            width: '19.7%',
-            height: '18.95%',
             background:
               'linear-gradient(180deg, #252b3b 0%, #171c28 52%, #111520 100%)',
             border: '2px solid #b8c2d4',
@@ -176,7 +219,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 onMouseEnter={() => setSelectedIndex(idx)}
                 onFocus={() => setSelectedIndex(idx)}
                 onClick={() => triggerAction(item.id)}
-                className={`w-full flex-1 flex items-center justify-center font-extrabold uppercase tracking-[0.04em] leading-none transition-colors cursor-pointer rounded-[3px] text-[clamp(9px,1.55vw,19px)] ${
+                className={`w-full min-h-[42px] md:min-h-0 md:flex-1 flex items-center justify-center font-extrabold uppercase tracking-[0.05em] leading-none transition-colors cursor-pointer rounded-[3px] text-[16px] md:text-[clamp(10px,1.45vw,19px)] ${
                   isSelected
                     ? 'text-[#fde68a] border border-[#f59e0b] shadow-[inset_0_1px_0_rgba(255,245,190,0.45),0_0_10px_rgba(245,158,11,0.45)]'
                     : 'text-[#e5e7eb] hover:text-white border border-transparent'

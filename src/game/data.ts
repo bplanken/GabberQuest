@@ -112,8 +112,8 @@ export const SCENES: Record<LocationId, SceneMeta> = {
     id: 'rave_hall',
     title: 'De Rave-hal',
     subtitle: 'Ingang & Muntjeskraam · 180 BPM',
-    playerSpeechPos: { x: 38.6, y: 15.0 },
-    npcSpeechPos: { x: 56.0, y: 22.8 },
+    playerSpeechPos: { x: 33.5, y: 14.5 },
+    npcSpeechPos: { x: 63.0, y: 17.5 },
   },
   harbor: {
     id: 'harbor',

@@ -68,6 +68,7 @@ export default function App() {
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [currentTrackIndex, setCurrentTrackIndex] = useState<number>(0);
   const [showEndingModal, setShowEndingModal] = useState<boolean>(false);
+  const [splashNeedsTap, setSplashNeedsTap] = useState<boolean>(false);
   const musicAudioRef = useRef<HTMLAudioElement | null>(null);
   const splashAudioRef = useRef<HTMLAudioElement | null>(null);
   const [savedSummary, setSavedSummary] = useState<{
@@ -95,10 +96,22 @@ export default function App() {
 
   const stopSplashAudio = useCallback(() => {
     const splash = splashAudioRef.current;
+    setSplashNeedsTap(false);
     if (!splash) return;
     splash.pause();
     splash.currentTime = 0;
   }, []);
+
+  const unlockSplashNow = useCallback(() => {
+    const splash = splashAudioRef.current;
+    if (!splash || isMuted) return;
+    splash.volume = 0.45;
+    splash.muted = false;
+    void splash
+      .play()
+      .then(() => setSplashNeedsTap(false))
+      .catch(() => setSplashNeedsTap(true));
+  }, [isMuted]);
 
   // Mirror state machine phase to document.body.dataset.state
   useEffect(() => {
@@ -158,20 +171,28 @@ export default function App() {
     if (state.phase !== 'title') {
       splash.pause();
       splash.currentTime = 0;
+      setSplashNeedsTap(false);
       return;
     }
 
     if (isMuted) {
       splash.pause();
+      setSplashNeedsTap(false);
       return;
     }
 
-    void splash.play().catch(() => {
-      // Browser autoplay gate: unlocked on first pointer/keyboard interaction while on title screen
-    });
+    void splash
+      .play()
+      .then(() => {
+        setSplashNeedsTap(false);
+      })
+      .catch(() => {
+        // Browser / iOS Safari autoplay gate: show tap prompt & unlock on first interaction
+        setSplashNeedsTap(true);
+      });
   }, [state.phase, isMuted]);
 
-  // Unlock title-screen splash audio on first user interaction while on the title screen
+  // Unlock title-screen splash audio on first touch/click/key interaction while on the title screen
   useEffect(() => {
     if (state.phase !== 'title' || isMuted) return;
 
@@ -187,14 +208,23 @@ export default function App() {
       if (splash && splash.paused && !splash.muted && !isMuted) {
         splash.volume = 0.45;
         splash.muted = false;
-        void splash.play().catch(() => {});
+        void splash
+          .play()
+          .then(() => setSplashNeedsTap(false))
+          .catch(() => {});
       }
     };
 
+    window.addEventListener('touchstart', unlockSplash, { passive: true });
+    window.addEventListener('touchend', unlockSplash, { passive: true });
     window.addEventListener('pointerdown', unlockSplash, { passive: true });
+    window.addEventListener('click', unlockSplash, { passive: true });
     window.addEventListener('keydown', unlockSplash, { passive: true });
     return () => {
+      window.removeEventListener('touchstart', unlockSplash);
+      window.removeEventListener('touchend', unlockSplash);
       window.removeEventListener('pointerdown', unlockSplash);
+      window.removeEventListener('click', unlockSplash);
       window.removeEventListener('keydown', unlockSplash);
     };
   }, [state.phase, isMuted]);
@@ -212,9 +242,13 @@ export default function App() {
       }
     };
 
+    window.addEventListener('touchstart', unlock, { passive: true });
+    window.addEventListener('touchend', unlock, { passive: true });
     window.addEventListener('pointerdown', unlock, { passive: true });
     window.addEventListener('keydown', unlock, { passive: true });
     return () => {
+      window.removeEventListener('touchstart', unlock);
+      window.removeEventListener('touchend', unlock);
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('keydown', unlock);
     };
@@ -411,23 +445,25 @@ export default function App() {
   ]);
 
   return (
-    <main className="w-screen h-screen bg-[#07080a] flex items-center justify-center p-0 sm:p-2 md:p-3 overflow-hidden">
+    <main className="w-full h-[100dvh] bg-[#07080a] flex items-center justify-center p-0 md:p-3 overflow-hidden">
       <audio
         ref={splashAudioRef}
         data-testid="splash-audio"
         src={SPLASH_MUSIC_SRC}
         loop
+        playsInline
         preload="auto"
       />
       <audio
         ref={musicAudioRef}
         data-testid="music-audio"
         src={currentTrack.src}
+        playsInline
         preload="metadata"
         onEnded={handleNextTrack}
       />
 
-      {/* Locked 4:3 SVGA Monitor Frame on Desktop, fluid stacked on Mobile */}
+      {/* Locked 4:3 SVGA Monitor Frame on Desktop, full dynamic-height console on Mobile */}
       <div
         data-testid="game-cabinet"
         className="relative w-full h-full md:w-[min(96vw,calc(96vh*4/3))] md:h-[min(96vh,calc(96vw*3/4))] flex flex-col bg-[#0d0e11] border-0 md:border-2 md:border-[#2c3037] shadow-[0_18px_50px_rgba(0,0,0,0.92)] overflow-hidden"
@@ -440,15 +476,13 @@ export default function App() {
             onClearSave={handleClearSave}
             isMuted={isMuted}
             onToggleMute={handleToggleMute}
+            splashNeedsTap={splashNeedsTap}
+            onUnlockSplash={unlockSplashNow}
           />
         ) : (
           <>
             <SceneViewport
               state={state}
-              isMuted={isMuted}
-              currentTrack={currentTrack}
-              onToggleMute={handleToggleMute}
-              onNextTrack={handleNextTrack}
               onHotspotClick={handleHotspotClick}
               onSelectDialogueOption={handleSelectDialogueOption}
               onCloseDialogue={handleCloseDialogue}
@@ -458,8 +492,12 @@ export default function App() {
               selectedVerb={state.selectedVerb}
               selectedItem={state.selectedItem}
               inventory={state.inventory}
+              currentTrack={currentTrack}
+              isMuted={isMuted}
               onSelectVerb={handleSelectVerb}
               onClickItem={handleClickItem}
+              onToggleMute={handleToggleMute}
+              onNextTrack={handleNextTrack}
               onOpenMenu={handleOpenMenu}
             />
 
